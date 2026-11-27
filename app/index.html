@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RumahAnggaran — Anggaran Rumah Tangga Indonesia</title>
+<meta name="description" content="RumahAnggaran: perencana anggaran, pelacak pengeluaran, rincian kategori menurut BPS, dan kalkulator tujuan menabung untuk keluarga Indonesia.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="#/overview"><span class="brand-mark">RA</span> RumahAnggaran</a>
+    <nav aria-label="Navigasi utama">
+      <a data-route="overview" href="#/overview">Ringkasan</a>
+      <a data-route="planner" href="#/planner">Perencana</a>
+      <a data-route="tracker" href="#/tracker">Pelacak</a>
+      <a data-route="categories" href="#/categories">Kategori</a>
+      <a data-route="goals" href="#/goals">Tujuan</a>
+    </nav>
+    <div class="currency-switch" role="group" aria-label="Pilih mata uang">
+      <button type="button" data-currency="IDR" aria-pressed="true">Rp</button>
+      <button type="button" data-currency="USD" aria-pressed="false">US$</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1 id="page-title">Ringkasan Anggaran Keluarga</h1>
+  <p class="lede">Satu tempat untuk merencanakan belanja, mencatat pengeluaran, dan menabung menuju tujuan keluarga Indonesia.</p>
+
+  <!-- ============ OVERVIEW ============ -->
+  <section id="view-overview" aria-label="Ringkasan">
+    <div class="stat-grid">
+      <div class="stat"><span class="stat-label">Penghasilan / bulan</span><span class="stat-value" id="stat-income">Rp8.500.000</span></div>
+      <div class="stat"><span class="stat-label">Rencana belanja</span><span class="stat-value" id="stat-planned">Rp8.500.000</span></div>
+      <div class="stat"><span class="stat-label">Sisa dari rencana</span><span class="stat-value good" id="stat-remaining">Rp0</span></div>
+      <div class="stat"><span class="stat-label">Tercatat di Pelacak</span><span class="stat-value" id="stat-spent">Rp0</span></div>
+      <div class="stat"><span class="stat-label">Tabungan direncanakan</span><span class="stat-value" id="stat-saved">Rp1.000.000</span></div>
+      <div class="stat"><span class="stat-label">Rasio tabungan</span><span class="stat-value" id="stat-rate">12%</span></div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <h2>Rencana belanja bulan ini</h2>
+        <canvas id="overview-donut" width="520" height="300" role="img" aria-label="Diagram donat rencana belanja per kategori"></canvas>
+        <div class="legend" id="overview-legend"></div>
+        <p><a class="btn" href="#/planner">Ubah rencana di Perencana</a></p>
+      </div>
+      <div class="card">
+        <h2>Per kategori</h2>
+        <canvas id="overview-bars" width="520" height="300" role="img" aria-label="Diagram batang rencana belanja per kategori"></canvas>
+        <p class="fine">Angka mengikuti Perencana. Geser penghasilan atau pos belanja di sana, grafik di sini ikut berubah.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Potret pengeluaran rumah tangga Indonesia</h2>
+      <p>Pangsa pengeluaran menurut BPS Susenas: makanan masih pos terbesar, hampir separuh belanja rumah tangga. Rupiah di bawah ini ilustratif untuk keluarga contoh beranggotakan empat orang dengan belanja Rp7.650.000 per bulan.</p>
+      <div class="table-scroll">
+      <table>
+        <thead><tr><th>Kategori</th><th>Pangsa</th><th>Ilustratif / bulan</th></tr></thead>
+        <tbody id="bps-strip"></tbody>
+      </table>
+      </div>
+      <p class="fine" id="bps-strip-source">BPS, Susenas 2024.</p>
+      <p><a class="btn" href="#/categories">Lihat rincian lengkap per tahun</a></p>
+    </div>
+
+    <div class="card">
+      <h2>Lima kebiasaan yang menenangkan dompet</h2>
+      <ol id="tips-list" class="tips"></ol>
+    </div>
+  </section>
+
+  <!-- ============ PLANNER ============ -->
+  <section id="view-planner" aria-label="Perencana" hidden>
+    <div class="card">
+      <h2>Penghasilan keluarga</h2>
+      <label for="plan-income">Total penghasilan per bulan (rupiah)</label>
+      <input type="number" id="plan-income" min="0" step="50000" value="8500000">
+      <div class="plan-actions">
+        <button type="button" id="plan-apply-503020">Terapkan aturan 50/30/20</button>
+        <button type="button" id="plan-reset">Kembalikan ke contoh</button>
+      </div>
+      <p class="fine">Aturan 50/30/20 dari materi literasi keuangan OJK: 50% kebutuhan, 30% keinginan, 20% tabungan dan bayar utang.</p>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <h2>Atur tiap pos belanja</h2>
+        <div id="planner-rows"></div>
+      </div>
+      <div class="card">
+        <h2>Hasil rencana</h2>
+        <canvas id="planner-donut" width="520" height="300" role="img" aria-label="Diagram donat rencana belanja"></canvas>
+        <div class="legend" id="planner-legend"></div>
+        <dl class="result-list">
+          <dt>Total rencana</dt><dd class="stat-value" id="plan-total">Rp0</dd>
+          <dt>Sisa penghasilan</dt><dd class="stat-value good" id="plan-remaining">Rp0</dd>
+          <dt>Tabungan dalam rencana</dt><dd class="stat-value" id="plan-saved">Rp0</dd>
+        </dl>
+        <div class="meter"><div class="fill" id="plan-bar" style="width:0%">0% dari penghasilan</div></div>
+        <p class="warning" id="plan-warning" hidden></p>
+        <p><a class="btn" href="#/tracker">Catat pengeluaran nyata di Pelacak</a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TRACKER ============ -->
+  <section id="view-tracker" aria-label="Pelacak" hidden>
+    <div class="stat-grid">
+      <div class="stat"><span class="stat-label">Total tercatat</span><span class="stat-value" id="tracker-total">Rp0</span></div>
+      <div class="stat"><span class="stat-label">Anggaran rencana</span><span class="stat-value" id="tracker-budget">Rp0</span></div>
+      <div class="stat"><span class="stat-label">Sisa anggaran</span><span class="stat-value good" id="tracker-left">Rp0</span></div>
+    </div>
+    <div class="two-col">
+      <div class="card">
+        <h2>Tambah pengeluaran</h2>
+        <form id="expense-form">
+          <label for="exp-date">Tanggal</label>
+          <input type="date" id="exp-date" value="2026-11-27">
+          <label for="exp-category">Kategori</label>
+          <select id="exp-category">
+            <option value="food">Makanan</option>
+            <option value="housing">Tempat Tinggal</option>
+            <option value="transport">Transportasi</option>
+            <option value="education">Pendidikan</option>
+            <option value="health">Kesehatan</option>
+            <option value="savings">Tabungan</option>
+            <option value="leisure">Hiburan</option>
+          </select>
+          <label for="exp-note">Keterangan</label>
+          <input type="text" id="exp-note" maxlength="80" placeholder="Contoh: Belanja mingguan pasar">
+          <label for="exp-amount">Jumlah (rupiah)</label>
+          <input type="number" id="exp-amount" min="1" step="1000" placeholder="150000">
+          <button type="submit">Tambah pengeluaran</button>
+        </form>
+        <p id="expense-msg" aria-live="polite"></p>
+      </div>
+      <div class="card">
+        <h2>Tercatat per kategori</h2>
+        <canvas id="tracker-bars" width="520" height="300" role="img" aria-label="Diagram batang pengeluaran tercatat per kategori"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Semua pengeluaran bulan ini</h2>
+      <div class="table-scroll">
+      <table>
+        <thead><tr><th>Tanggal</th><th>Kategori</th><th>Keterangan</th><th>Jumlah</th><th></th></tr></thead>
+        <tbody id="expense-body"></tbody>
+      </table>
+      </div>
+      <p id="tracker-empty" class="fine" hidden>Belum ada pengeluaran tercatat. Tambahkan yang pertama di formulir di atas.</p>
+    </div>
+  </section>
+
+  <!-- ============ CATEGORIES ============ -->
+  <section id="view-categories" aria-label="Kategori" hidden>
+    <div class="card">
+      <h2>Pengeluaran rumah tangga per kategori</h2>
+      <div class="controls">
+        <label for="bps-year">Tahun data BPS</label>
+        <select id="bps-year">
+          <option value="2024" selected>2024</option>
+          <option value="2023">2023</option>
+        </select>
+        <label for="bps-year-2">Bandingkan dengan</label>
+        <select id="bps-year-2">
+          <option value="2024">2024</option>
+          <option value="2023" selected>2023</option>
+        </select>
+      </div>
+      <p class="fine">Pemilih pertama memilih tahun utama tabel, pemilih kedua memilih tahun pembanding yang tampil di kolom sebelahnya, supaya pergeseran pangsa tiap kategori terlihat. Klik judul kolom untuk mengurutkan tabel.</p>
+      <div class="table-scroll">
+      <table id="category-table">
+        <thead><tr>
+          <th data-sort="label">Kategori</th>
+          <th data-sort="share">Pangsa BPS</th>
+          <th data-sort="otherShare">Pangsa tahun banding</th>
+          <th data-sort="rupiah">Rupiah ilustratif / bulan</th>
+          <th data-sort="plan">Rencana Anda / bulan</th>
+        </tr></thead>
+        <tbody id="category-table-body"></tbody>
+      </table>
+      </div>
+      <p class="fine" id="category-note"></p>
+    </div>
+    <div class="card">
+      <h2>Pangsa tiap kategori, divisualkan</h2>
+      <canvas id="category-bars" width="900" height="300" role="img" aria-label="Diagram batang pangsa pengeluaran BPS per kategori"></canvas>
+      <p class="fine">Makanan mendominasi, lalu tempat tinggal. Pos kecil seperti kesehatan dan pendidikan tetap wajib dianggarkan karena datangnya mendadak.</p>
+    </div>
+    <div class="card">
+      <h2>Apa artinya buat keluarga Anda</h2>
+      <p>Jika pangsa makanan keluarga Anda jauh di atas 48%, biasanya bukan karena makannya boros, melainkan karena penghasilan belum naik secepat harga pangan. Dua tuas yang paling ampuh: belanja mingguan dengan daftar tetap, dan satu hari tanpa jajan di luar per minggu. Jika pangsa tabungan di bawah 7%, potong dulu dari hiburan, bukan dari makanan atau kesehatan.</p>
+    </div>
+  </section>
+
+  <!-- ============ GOALS ============ -->
+  <section id="view-goals" aria-label="Tujuan" hidden>
+    <div class="card">
+      <h2>Kalkulator tujuan menabung</h2>
+      <p>Isi target dan setoran bulanan, lalu lihat berapa lama sampai tercapai. Bunga dihitung majemuk per bulan dari angka yang Anda isi.</p>
+      <div class="goal-presets" id="goal-presets"></div>
+      <div class="form-grid">
+        <div>
+          <label for="goal-target">Target tabungan (rupiah)</label>
+          <input type="number" id="goal-target" min="0" step="100000" value="15000000">
+        </div>
+        <div>
+          <label for="goal-saved">Sudah terkumpul (rupiah)</label>
+          <input type="number" id="goal-saved" min="0" step="100000" value="4200000">
+        </div>
+        <div>
+          <label for="goal-monthly">Setoran per bulan (rupiah)</label>
+          <input type="number" id="goal-monthly" min="0" step="50000" value="750000">
+        </div>
+        <div>
+          <label for="goal-rate">Bunga tabungan (% per tahun, asumsi Anda)</label>
+          <input type="number" id="goal-rate" min="0" max="20" step="0.25" value="2">
+        </div>
+      </div>
+      <div class="meter big"><div class="fill" id="goal-fill" style="width:28%"></div></div>
+      <dl class="result-list">
+        <dt>Terkumpul</dt><dd class="stat-value" id="goal-pct">28% terkumpul</dd>
+        <dt>Masih kurang</dt><dd class="stat-value" id="goal-left">Rp10.800.000</dd>
+      </dl>
+      <p class="goal-result" id="goal-result" aria-live="polite"></p>
+      <p class="fine">Contoh bunga 2% per tahun adalah asumsi kerja, bukan penawaran bank. Suku bunga tabungan dan deposito berbeda antar bank; OJK mengingatkan untuk membandingkan dan membaca syarat produk sebelum menabung. Dana darurat sebaiknya disimpan di tempat yang mudah dicairkan.</p>
+    </div>
+    <div class="card">
+      <h2>Urutan menabung yang masuk akal</h2>
+      <ol class="tips">
+        <li>Dana darurat dulu: 3 bulan pengeluaran untuk keluarga berpenghasilan tetap, 6 bulan bila penghasilan tidak tetap.</li>
+        <li>Baru tujuan berjangka: biaya sekolah anak, DP rumah, atau ibadah.</li>
+        <li>Utang berbunga tinggi dilunasi sebelum menambah tujuan baru, karena bunganya hampir selalu lebih besar daripada bunga tabungan.</li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <h2>Sumber angka di situs ini</h2>
+    <ul>
+      <li>Badan Pusat Statistik (BPS), Survei Sosial Ekonomi Nasional (Susenas) 2023 dan 2024 — pangsa pengeluaran rumah tangga per kategori. Rupiah per kategori di situs ini ilustratif, dihitung dari pangsa tersebut untuk keluarga contoh, dan diberi label ilustratif di tiap tabel.</li>
+      <li>Otoritas Jasa Keuangan (OJK) — materi literasi keuangan, termasuk aturan 50/30/20 dan anjuran dana darurat 3 sampai 6 bulan pengeluaran.</li>
+      <li>Bank Indonesia (bi.go.id) — rujukan kurs dan suku bunga acuan; situs ini tidak mengambil kurs live, melainkan memakai kurs kerja Rp16.000 per US$1 yang dinyatakan sebagai asumsi.</li>
+    </ul>
+    <p class="fine" id="usd-note">Kurs kerja Rp16.000 per US$1 (asumsi, bukan kurs live Bank Indonesia)</p>
+    <p class="fine">RumahAnggaran adalah situs contoh untuk keluarga Indonesia. Angka di dalamnya alat bantu perencanaan, bukan nasihat keuangan pribadi. Data Perencana dan Pelacak tersimpan hanya di peramban Anda.</p>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="charts.js"></script>
+<script src="views.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
